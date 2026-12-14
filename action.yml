@@ -1,4 +1,4 @@
-name: docdrift
+name: Docstring Drift Fix
 description: Fix Python docstring drift in the functions a pull request changed, as one-click review suggestions.
 author: ArvtekEarn
 branding:

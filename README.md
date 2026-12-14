@@ -31,7 +31,7 @@ rich/console.py:2186: DD301 Console.export_text: raises ValueError, which is not
 ## Install
 
 ```bash
-pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.1   # PyPI name: docstring-drift (coming)
+pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.2   # PyPI name: docstring-drift (coming)
 ```
 
 Or use it with no install at all, as a GitHub Action (below) or a pre-commit hook.
@@ -97,7 +97,7 @@ suggestion twice.
 ```yaml
 repos:
   - repo: https://github.com/ArvtekEarn/docdrift
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: docdrift        # check only; or docdrift-fix to rewrite the docstrings
 ```
