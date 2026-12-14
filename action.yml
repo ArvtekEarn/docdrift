@@ -24,17 +24,23 @@ inputs:
   paths:
     description: "Space-separated files or folders to limit the check to (default: whole repo)."
     default: ""
+  base:
+    description: "Base commit to diff from. Default: the pull request base. Set it to run on push, merge_group or schedule (then use mode: check)."
+    default: ""
+  head:
+    description: "Head commit. Default: the pull request head, or the current commit when base is set."
+    default: ""
 runs:
   using: composite
   steps:
     - name: Fetch base and head
       shell: bash
       env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        BASE_SHA: ${{ inputs.base || github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ inputs.head || github.event.pull_request.head.sha || github.sha }}
       run: |
         if [ -z "$BASE_SHA" ]; then
-          echo "::error title=docdrift::docdrift runs on pull_request events (no base commit found)."
+          echo "::error title=docdrift::docdrift needs a pull_request event or the 'base' input (no base commit found)."
           exit 1
         fi
         if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
@@ -46,8 +52,8 @@ runs:
       env:
         PYTHONPATH: ${{ github.action_path }}/src
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        BASE_SHA: ${{ inputs.base || github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ inputs.head || github.event.pull_request.head.sha || github.sha }}
         HEAD_REF: ${{ github.event.pull_request.head.ref }}
         HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         MODE: ${{ inputs.mode }}

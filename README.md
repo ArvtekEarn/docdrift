@@ -31,7 +31,7 @@ rich/console.py:2186: DD301 Console.export_text: raises ValueError, which is not
 ## Install
 
 ```bash
-pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.0   # PyPI name: docstring-drift (coming)
+pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.1   # PyPI name: docstring-drift (coming)
 ```
 
 Or use it with no install at all, as a GitHub Action (below) or a pre-commit hook.
@@ -79,6 +79,16 @@ jobs:
           fail-on-drift: false
 ```
 
+Outside pull requests (push, `merge_group`, a schedule), give it the range and use `mode: check`:
+
+```yaml
+      - uses: ArvtekEarn/docdrift@v0
+        with:
+          mode: check
+          base: ${{ github.event.before }}
+          fail-on-drift: true
+```
+
 On fork PRs the token is read-only, so it writes annotations instead. Re-runs don't post the same
 suggestion twice.
 
@@ -87,7 +97,7 @@ suggestion twice.
 ```yaml
 repos:
   - repo: https://github.com/ArvtekEarn/docdrift
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: docdrift        # check only; or docdrift-fix to rewrite the docstrings
 ```
