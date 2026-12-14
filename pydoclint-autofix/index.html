@@ -38,7 +38,7 @@ removed, renamed or moved, someone still edits the docstring by hand.</p>
 <tr><td>DOC501 (Raises)</td><td>DD301</td><td>adds the exception to Raises</td></tr>
 </table>
 <h2>Fix locally</h2>
-<pre><code>pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.1
+<pre><code>pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.2
 docdrift fix --base origin/main     # only functions changed since main
 docdrift fix src/                   # the whole tree</code></pre>
 <p>New entries get the description <code>TODO</code>; grep for it, write a sentence, done. Run pydoclint afterwards
