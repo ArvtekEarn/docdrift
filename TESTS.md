@@ -302,3 +302,15 @@ The comparison also caught 5 docdrift bugs before release, all fixed and covered
 Two rename results are worth showing:
 - rich's inverted `int (size):` became `size (int):`;
 - `Box.get_row`'s `width` became `widths` with its description kept.
+
+## 4. Live GitHub Action runs (14 Dec 2026)
+Public fixture repo [ArvtekEarn/docdrift-action-test](https://github.com/ArvtekEarn/docdrift-action-test), branch
+`drift`: `scale(points, factor)` became `scale(pts, factor, origin=...)` with `pts` documented but not `origin`;
+`area` gained a kw-only `strict` and a `raise ValueError`.
+
+- `uses: ArvtekEarn/docdrift@v0`, `mode: check`, `base: origin/main`, `fail-on-drift: true` on push: job red,
+  2 annotations (`scale`: DD101 origin; `area`: DD101 strict + DD301 ValueError).
+- Same with `mode: suggest` outside a pull request: falls back to the same 2 annotations, job green.
+- Locally, `suggest --json` on that branch gives 1 one-click suggestion (`scale`, docstring inside the hunk) and
+  1 diff comment (`area`, docstring outside the hunk).
+- Review posting on a real pull request: pending (see the fixture repo's pull requests).
