@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>docdrift: fix Python docstring drift in pull requests</title>
+<meta name="description" content="Free GitHub Action and CLI that fixes docstrings out of step with their function signatures, only in the functions a pull request changed, as one-click review suggestions.">
+<link rel="canonical" href="https://arvtekearn.github.io/docdrift/">
+<meta property="og:title" content="docdrift: fix Python docstring drift in pull requests">
+<meta property="og:description" content="Free GitHub Action and CLI that fixes docstrings out of step with their function signatures, only in the functions a pull request changed, as one-click review suggestions.">
+<meta property="og:url" content="https://arvtekearn.github.io/docdrift/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;color:#1d2330;background:#fff}
+a{color:#0b5bd3}header{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #e3e6ec;margin-bottom:1.2rem}
+header strong{font-size:1.2rem}header nav a{margin-right:.8rem;font-size:.95rem}
+pre{background:#f5f7fa;border:1px solid #e3e6ec;padding:.8rem;overflow:auto;font-size:.88rem;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.cta{display:inline-block;background:#1a7f37;color:#fff;padding:.5rem 1rem;border-radius:6px;text-decoration:none;margin:.3rem .5rem .3rem 0}
+.cta.alt{background:#24292f}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e6ec;padding:.35rem .5rem;text-align:left}
+footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
+@media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+</head><body>
+<header><strong>docdrift</strong><nav><a href="./">Home</a><a href="pydoclint-autofix/">pydoclint autofix</a><a href="github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
+<main>
+<h1>docdrift</h1>
+<p><strong>Fix Python docstring drift in the functions a pull request changed.</strong> When someone renames a
+parameter, adds one, or starts raising an exception, the docstring falls behind. docdrift notices it in the pull
+request and proposes the fix: a GitHub <em>suggestion</em> you apply with one click, a comment with the exact
+diff, or a bot commit.</p>
+<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+<h2>What it looks like</h2>
+<pre><code>$ docdrift check --base origin/main
+rich/cells.py:98: DD101 cell_len: parameter 'version' is not documented
+rich/cells.py:98: DD102 cell_len: docstring documents 'unicode_version', which is not in the signature (renamed to 'version'? its description is kept)
+rich/console.py:2186: DD101 Console.export_text: parameter 'strip' is not documented
+rich/console.py:2186: DD301 Console.export_text: raises ValueError, which is not in Raises
+
+4 problem(s) in 2 changed functions. Run `docdrift fix --base origin/main` to fix them.</code></pre>
+<h2>Why another docstring tool</h2>
+<ul>
+<li><strong>Only what changed.</strong> It reads <code>git diff</code> from the merge base, so a legacy codebase gives
+no wall of old warnings and needs no baseline file.</li>
+<li><strong>It fixes.</strong> Missing entries are added (type from the annotation, description <code>TODO</code>),
+stale ones removed, entries reordered, a renamed parameter keeps its description, Returns and Raises are added or
+removed. Text you wrote is never rewritten.</li>
+<li><strong>Google, NumPy and Sphinx/reST</strong> docstrings, detected per docstring.</li>
+<li><strong>No dependencies.</strong> Stdlib <code>ast</code> only, Python 3.9+. MIT licence, free.</li>
+</ul>
+<h2>Set it up</h2>
+<pre><code>on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  docdrift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ArvtekEarn/docdrift@v0
+        with:
+          mode: suggest   # or commit, or check</code></pre>
+<p>Or as a CLI: <code>pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.1</code>, then <code>docdrift check --base origin/main</code> or
+<code>docdrift fix --base origin/main</code>. A pre-commit hook is included (<code>id: docdrift</code>).</p>
+<h2>Guides</h2>
+<ul>
+<li><a href="pydoclint-autofix/">pydoclint autofix: fixing the errors instead of listing them</a></li>
+<li><a href="docstring-out-of-date-after-refactor/">Docstrings out of date after a refactor</a></li>
+<li><a href="github-suggestion-docstrings/">GitHub review suggestions for docstrings</a></li>
+<li><a href="check-docstrings-changed-lines-only/">Check docstrings only on changed code (no baseline)</a></li>
+<li><a href="darglint-alternative/">A darglint alternative that fixes, not only flags</a></li>
+</ul>
+</main>
+<footer>docdrift is free and open source (MIT) by ArvtekEarn. <a href="https://github.com/ArvtekEarn/docdrift/issues">Issues and ideas</a>.</footer>
+</body></html>

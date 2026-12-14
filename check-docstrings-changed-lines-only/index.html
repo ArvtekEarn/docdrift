@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check Python docstrings only on changed code, without a baseline file</title>
+<meta name="description" content="Turn on docstring checks in a legacy codebase without hundreds of warnings: docdrift checks only the functions a branch changed, from git diff, with no baseline to maintain.">
+<link rel="canonical" href="https://arvtekearn.github.io/docdrift/check-docstrings-changed-lines-only/">
+<meta property="og:title" content="Check Python docstrings only on changed code, without a baseline file">
+<meta property="og:description" content="Turn on docstring checks in a legacy codebase without hundreds of warnings: docdrift checks only the functions a branch changed, from git diff, with no baseline to maintain.">
+<meta property="og:url" content="https://arvtekearn.github.io/docdrift/check-docstrings-changed-lines-only/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;color:#1d2330;background:#fff}
+a{color:#0b5bd3}header{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #e3e6ec;margin-bottom:1.2rem}
+header strong{font-size:1.2rem}header nav a{margin-right:.8rem;font-size:.95rem}
+pre{background:#f5f7fa;border:1px solid #e3e6ec;padding:.8rem;overflow:auto;font-size:.88rem;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.cta{display:inline-block;background:#1a7f37;color:#fff;padding:.5rem 1rem;border-radius:6px;text-decoration:none;margin:.3rem .5rem .3rem 0}
+.cta.alt{background:#24292f}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e6ec;padding:.35rem .5rem;text-align:left}
+footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
+@media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+</head><body>
+<header><strong>docdrift</strong><nav><a href="../">Home</a><a href="../pydoclint-autofix/">pydoclint autofix</a><a href="../github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
+<main>
+<h1>Check docstrings only on changed code</h1>
+<p>Turning on a docstring linter in an old codebase gives hundreds of warnings. The usual answers: a baseline file
+that records today's violations (pydoclint <code>--baseline</code>), or <code># noqa</code> everywhere, or giving
+up. docdrift takes the diff instead: it checks the functions your branch touched and ignores the rest.</p>
+<pre><code>docdrift check --base origin/main            # changed functions vs the merge base
+docdrift check --base origin/main --head HEAD
+docdrift check --base origin/main --ignore DD301   # skip Raises</code></pre>
+<p>There's nothing to regenerate, nothing to commit and no merge conflicts on a baseline file. Old docstrings get
+fixed when someone works on that function, which is when the fix is cheapest to review.</p>
+<h2>In CI</h2>
+<p>On pull requests the Action reads the base and head from the event. On push, merge queues or a schedule, pass the
+range yourself:</p>
+<pre><code>- uses: ArvtekEarn/docdrift@v0
+  with:
+    mode: check
+    base: ${{ github.event.before }}
+    fail-on-drift: true</code></pre>
+<h2>What it skips on purpose</h2>
+<ul>
+<li>summary-only docstrings (no Args/Returns/Raises section): it does not force a style on them;</li>
+<li><code>self</code>/<code>cls</code>, <code>@overload</code>, Returns for generators, properties and <code>__init__</code>;</li>
+<li><code>raise err</code> (a variable) and <code>NotImplementedError</code>.</li>
+</ul>
+<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+</main>
+<footer>docdrift is free and open source (MIT) by ArvtekEarn. <a href="https://github.com/ArvtekEarn/docdrift/issues">Issues and ideas</a>.</footer>
+</body></html>

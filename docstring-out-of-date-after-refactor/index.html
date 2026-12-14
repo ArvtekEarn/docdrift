@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python docstring out of date after a refactor: find and fix it</title>
+<meta name="description" content="Renamed a parameter, added a keyword argument or a raise? docdrift finds the docstrings that fell behind in the functions you changed and fixes them, keeping your descriptions.">
+<link rel="canonical" href="https://arvtekearn.github.io/docdrift/docstring-out-of-date-after-refactor/">
+<meta property="og:title" content="Python docstring out of date after a refactor: find and fix it">
+<meta property="og:description" content="Renamed a parameter, added a keyword argument or a raise? docdrift finds the docstrings that fell behind in the functions you changed and fixes them, keeping your descriptions.">
+<meta property="og:url" content="https://arvtekearn.github.io/docdrift/docstring-out-of-date-after-refactor/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;color:#1d2330;background:#fff}
+a{color:#0b5bd3}header{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #e3e6ec;margin-bottom:1.2rem}
+header strong{font-size:1.2rem}header nav a{margin-right:.8rem;font-size:.95rem}
+pre{background:#f5f7fa;border:1px solid #e3e6ec;padding:.8rem;overflow:auto;font-size:.88rem;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.cta{display:inline-block;background:#1a7f37;color:#fff;padding:.5rem 1rem;border-radius:6px;text-decoration:none;margin:.3rem .5rem .3rem 0}
+.cta.alt{background:#24292f}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e6ec;padding:.35rem .5rem;text-align:left}
+footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
+@media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+</head><body>
+<header><strong>docdrift</strong><nav><a href="../">Home</a><a href="../pydoclint-autofix/">pydoclint autofix</a><a href="../github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
+<main>
+<h1>Docstrings out of date after a refactor</h1>
+<p>Refactors change signatures; docstrings get forgotten. Three weeks later the docs say <code>unicode_version</code>,
+the code says <code>version</code>, and Sphinx publishes the wrong one. Linters that check the whole repository find
+it, along with hundreds of older problems nobody will fix today.</p>
+<p>docdrift looks only at the functions your branch changed:</p>
+<pre><code>$ docdrift check --base origin/main
+geometry.py:4: DD101 scale: parameter 'pts' is not documented
+geometry.py:4: DD101 scale: parameter 'origin' is not documented
+geometry.py:4: DD102 scale: docstring documents 'points', which is not in the signature
+geometry.py:18: DD101 area: parameter 'strict' is not documented
+geometry.py:18: DD301 area: raises ValueError, which is not in Raises</code></pre>
+<p>Then <code>docdrift fix --base origin/main</code> edits those docstrings and nothing else:</p>
+<pre><code>@@ def scale(pts, factor, origin=(0.0, 0.0)):
+     Args:
+-        points (list): The points to scale.
++        pts: TODO
+         factor (float): The scale factor.
++        origin: TODO
+@@ def area(width, height, *, strict=False):
+         height (float): Height of the rectangle.
++        strict: TODO
+
+     Returns:
+         float: The area.
++
++    Raises:
++        ValueError: TODO</code></pre>
+<p>(With type annotations in the signature, the new entries get the type too, e.g. <code>strict (bool): TODO</code>.)</p>
+<h2>What counts as changed</h2>
+<p>A function is checked when a changed line falls inside its own lines (decorators to the end, nested functions
+apart). Renames are detected: when one documented name disappears and a look-alike parameter appears, the entry is
+renamed and its description kept.</p>
+<h2>Make it automatic</h2>
+<p>Add the GitHub Action so every pull request gets the fix as a review suggestion, or the pre-commit hook so it
+never leaves your machine:</p>
+<pre><code>repos:
+  - repo: https://github.com/ArvtekEarn/docdrift
+    rev: v0.1.1
+    hooks:
+      - id: docdrift-fix</code></pre>
+<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+</main>
+<footer>docdrift is free and open source (MIT) by ArvtekEarn. <a href="https://github.com/ArvtekEarn/docdrift/issues">Issues and ideas</a>.</footer>
+</body></html>

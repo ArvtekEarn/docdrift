@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub review suggestions for docstrings: one-click fixes in pull requests</title>
+<meta name="description" content="A GitHub Action that posts docstring fixes as ```suggestion review comments, so the author fixes drift with Commit suggestion. Falls back to a diff comment or a bot commit.">
+<link rel="canonical" href="https://arvtekearn.github.io/docdrift/github-suggestion-docstrings/">
+<meta property="og:title" content="GitHub review suggestions for docstrings: one-click fixes in pull requests">
+<meta property="og:description" content="A GitHub Action that posts docstring fixes as ```suggestion review comments, so the author fixes drift with Commit suggestion. Falls back to a diff comment or a bot commit.">
+<meta property="og:url" content="https://arvtekearn.github.io/docdrift/github-suggestion-docstrings/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;color:#1d2330;background:#fff}
+a{color:#0b5bd3}header{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #e3e6ec;margin-bottom:1.2rem}
+header strong{font-size:1.2rem}header nav a{margin-right:.8rem;font-size:.95rem}
+pre{background:#f5f7fa;border:1px solid #e3e6ec;padding:.8rem;overflow:auto;font-size:.88rem;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.cta{display:inline-block;background:#1a7f37;color:#fff;padding:.5rem 1rem;border-radius:6px;text-decoration:none;margin:.3rem .5rem .3rem 0}
+.cta.alt{background:#24292f}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e6ec;padding:.35rem .5rem;text-align:left}
+footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
+@media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+</head><body>
+<header><strong>docdrift</strong><nav><a href="../">Home</a><a href="../pydoclint-autofix/">pydoclint autofix</a><a href="../github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
+<main>
+<h1>GitHub review suggestions for docstrings</h1>
+<p>A red X that says "DOC101" sends the author back to their editor. A review comment with a
+<code>```suggestion</code> block lets them press <em>Commit suggestion</em> and move on. docdrift writes the second
+kind.</p>
+<pre><code>on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  docdrift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ArvtekEarn/docdrift@v0
+        with:
+          mode: suggest   # or commit, or check</code></pre>
+<p>On each pull request it posts one review. For each changed function whose docstring drifted:</p>
+<ul>
+<li><strong>Docstring inside the diff:</strong> a suggestion covering the smallest range of lines, ready to commit:
+<pre><code>**docdrift** · docstring of `scale` is out of step with its signature:
+- `DD101` parameter 'origin' is not documented
+
+```suggestion
+        factor (float): The scale factor.
+        origin: TODO
+```</code></pre></li>
+<li><strong>Docstring outside the diff:</strong> GitHub only accepts comments on lines in the diff (plus 3 lines of
+context), so after a signature-only change the comment lands on the <code>def</code> line and shows the patch.
+Use <code>mode: commit</code> to have the fix pushed as a commit instead.</li>
+<li><strong>Fork pull requests:</strong> the token is read-only, so it writes annotations in the Checks tab.</li>
+</ul>
+<p>Re-runs don't post the same suggestion twice (each comment carries a hidden marker).</p>
+<h2>Modes</h2>
+<table>
+<tr><th>mode</th><th>does</th><th>permissions</th></tr>
+<tr><td><code>suggest</code></td><td>one review with suggestions / diff comments</td><td><code>pull-requests: write</code></td></tr>
+<tr><td><code>commit</code></td><td>runs <code>docdrift fix</code> and pushes to the PR branch</td><td><code>contents: write</code></td></tr>
+<tr><td><code>check</code></td><td>annotations, red X with <code>fail-on-drift: true</code>; also works on push with <code>base:</code></td><td><code>contents: read</code></td></tr>
+</table>
+<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+</main>
+<footer>docdrift is free and open source (MIT) by ArvtekEarn. <a href="https://github.com/ArvtekEarn/docdrift/issues">Issues and ideas</a>.</footer>
+</body></html>

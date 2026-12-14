@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pydoclint autofix: fix docstring errors instead of listing them</title>
+<meta name="description" content="pydoclint reports DOC101, DOC102, DOC103, DOC201 and DOC501 but does not rewrite docstrings. docdrift fixes the same drift in place or as GitHub suggestions.">
+<link rel="canonical" href="https://arvtekearn.github.io/docdrift/pydoclint-autofix/">
+<meta property="og:title" content="pydoclint autofix: fix docstring errors instead of listing them">
+<meta property="og:description" content="pydoclint reports DOC101, DOC102, DOC103, DOC201 and DOC501 but does not rewrite docstrings. docdrift fixes the same drift in place or as GitHub suggestions.">
+<meta property="og:url" content="https://arvtekearn.github.io/docdrift/pydoclint-autofix/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;color:#1d2330;background:#fff}
+a{color:#0b5bd3}header{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #e3e6ec;margin-bottom:1.2rem}
+header strong{font-size:1.2rem}header nav a{margin-right:.8rem;font-size:.95rem}
+pre{background:#f5f7fa;border:1px solid #e3e6ec;padding:.8rem;overflow:auto;font-size:.88rem;line-height:1.45}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.cta{display:inline-block;background:#1a7f37;color:#fff;padding:.5rem 1rem;border-radius:6px;text-decoration:none;margin:.3rem .5rem .3rem 0}
+.cta.alt{background:#24292f}table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e6ec;padding:.35rem .5rem;text-align:left}
+footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
+@media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+</head><body>
+<header><strong>docdrift</strong><nav><a href="../">Home</a><a href="../pydoclint-autofix/">pydoclint autofix</a><a href="../github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
+<main>
+<h1>pydoclint autofix: fixing the errors instead of listing them</h1>
+<p><a href="https://github.com/jsh9/pydoclint">pydoclint</a> is the reference linter for Python docstrings: fast,
+39 rules, three styles. It reports; it does not rewrite your docstrings. Its README points to
+<a href="https://github.com/jsh9/format-docstring">format-docstring</a>, which syncs types and defaults from the code
+and formats NumPy and Google docstrings, and to AI agents for the rest. When the problem is a parameter added,
+removed, renamed or moved, someone still edits the docstring by hand.</p>
+<p>docdrift writes that edit. It covers the most common pydoclint findings:</p>
+<table>
+<tr><th>pydoclint</th><th>docdrift</th><th>The fix it writes</th></tr>
+<tr><td>DOC101 / DOC103 (argument missing)</td><td>DD101</td><td>adds the entry in signature order, type from the annotation, description <code>TODO</code></td></tr>
+<tr><td>DOC102 / DOC103 (argument not in signature)</td><td>DD102</td><td>removes it, or renames it when a new parameter replaced it, keeping your description</td></tr>
+<tr><td>DOC104 (order)</td><td>DD103</td><td>reorders the entries to match the signature</td></tr>
+<tr><td>DOC201 / DOC202 (Returns)</td><td>DD201 / DD202</td><td>adds a Returns section, or removes it on <code>-&gt; None</code></td></tr>
+<tr><td>DOC501 (Raises)</td><td>DD301</td><td>adds the exception to Raises</td></tr>
+</table>
+<h2>Fix locally</h2>
+<pre><code>pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.1
+docdrift fix --base origin/main     # only functions changed since main
+docdrift fix src/                   # the whole tree</code></pre>
+<p>New entries get the description <code>TODO</code>; grep for it, write a sentence, done. Run pydoclint afterwards
+for everything docdrift does not touch (type mismatches, class attributes, Yields).</p>
+<h2>Fix in the pull request</h2>
+<p>The GitHub Action posts each fix as a review comment. When the docstring lines are part of the diff, the comment
+is a one-click <em>Commit suggestion</em>; otherwise it shows the patch, and <code>mode: commit</code> pushes it as a
+commit. See <a href="../github-suggestion-docstrings/">GitHub suggestions for docstrings</a>.</p>
+<h2>How close is it to pydoclint?</h2>
+<p>On rich, requests and pvlib, with matching settings, docdrift found 156 of pydoclint's 229 findings in its five
+categories, plus 24 that pydoclint missed (all checked by hand, 0 false positives); pydoclint covers more cases. The run is in
+<a href="https://github.com/ArvtekEarn/docdrift/blob/main/TESTS.md">TESTS.md</a>. Keep pydoclint as the checker; add docdrift as the fixer.</p>
+<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+</main>
+<footer>docdrift is free and open source (MIT) by ArvtekEarn. <a href="https://github.com/ArvtekEarn/docdrift/issues">Issues and ideas</a>.</footer>
+</body></html>
