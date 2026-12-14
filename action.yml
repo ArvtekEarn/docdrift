@@ -1,0 +1,90 @@
+name: docdrift
+description: Fix Python docstring drift in the functions a pull request changed, as one-click review suggestions.
+author: ArvtekEarn
+branding:
+  icon: check-square
+  color: green
+inputs:
+  github-token:
+    description: "Token used to post the review. The default GITHUB_TOKEN needs `pull-requests: write`."
+    default: ${{ github.token }}
+  mode:
+    description: >
+      `suggest` (default): one PR review; a one-click suggestion where the docstring is inside the
+      diff, a comment with the fix as a diff elsewhere. `commit`: run `docdrift fix` on the changed
+      functions and push a commit to the PR branch (same-repo PRs only, needs `contents: write`).
+      `check`: annotations and a red X only.
+    default: suggest
+  fail-on-drift:
+    description: "Fail the job when drift is found (after posting)."
+    default: "false"
+  ignore:
+    description: "Comma-separated codes to skip, e.g. `DD301` (raises) or `DD2` (returns)."
+    default: ""
+  paths:
+    description: "Space-separated files or folders to limit the check to (default: whole repo)."
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Fetch base and head
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        if [ -z "$BASE_SHA" ]; then
+          echo "::error title=docdrift::docdrift runs on pull_request events (no base commit found)."
+          exit 1
+        fi
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          git fetch --no-tags --quiet --unshallow origin || true
+        fi
+        git fetch --no-tags --quiet origin "$BASE_SHA" "$HEAD_SHA" || true
+    - name: Run docdrift
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        MODE: ${{ inputs.mode }}
+        FAIL: ${{ inputs.fail-on-drift }}
+        IGNORE: ${{ inputs.ignore }}
+        PATHS: ${{ inputs.paths }}
+      run: |
+        set -u
+        PY=python3; command -v python3 >/dev/null || PY=python
+        extra=()
+        [ -n "$IGNORE" ] && extra+=(--ignore "$IGNORE")
+        # shellcheck disable=SC2206
+        [ -n "$PATHS" ] && extra+=($PATHS)
+        case "$MODE" in
+          suggest)
+            args=(github-review --base "$BASE_SHA" --head "$HEAD_SHA" "${extra[@]}")
+            [ "$FAIL" = "true" ] && args+=(--fail-on-drift)
+            "$PY" -m docdrift "${args[@]}"
+            ;;
+          check)
+            out=$("$PY" -m docdrift suggest --json --base "$BASE_SHA" --head "$HEAD_SHA" "${extra[@]}")
+            echo "$out" | "$PY" -c 'import json,sys; from docdrift.github import annotate; annotate(json.load(sys.stdin))'
+            if [ "$FAIL" = "true" ] && [ "$out" != "[]" ]; then exit 1; fi
+            ;;
+          commit)
+            if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+              echo "docdrift: fork pull request, cannot push; falling back to suggestions."
+              "$PY" -m docdrift github-review --base "$BASE_SHA" --head "$HEAD_SHA" "${extra[@]}"
+              exit 0
+            fi
+            git checkout --quiet -B "$HEAD_REF" "$HEAD_SHA"
+            "$PY" -m docdrift fix --base "$BASE_SHA" "${extra[@]}"
+            if git diff --quiet; then echo "docdrift: nothing to fix."; exit 0; fi
+            git -c user.name="docdrift[bot]" -c user.email="docdrift@users.noreply.github.com" \
+              commit --quiet -am "docs: sync docstrings with signatures (docdrift)"
+            git push --quiet origin "HEAD:$HEAD_REF"
+            echo "docdrift: pushed a commit that fixes the docstrings. Fill in the TODO descriptions."
+            ;;
+          *) echo "::error title=docdrift::unknown mode '$MODE' (suggest, commit, check)"; exit 1 ;;
+        esac

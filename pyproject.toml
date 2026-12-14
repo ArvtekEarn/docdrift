@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docstring-drift"
+version = "0.1.0"
+description = "Fix Python docstring drift in the functions a pull request changed, as one-click GitHub review suggestions."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "ArvtekEarn"}]
+dependencies = []
+keywords = ["docstring", "pydoclint", "darglint", "github-action", "code-review", "documentation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://arvtekearn.github.io/docdrift/"
+Source = "https://github.com/ArvtekEarn/docdrift"
+Issues = "https://github.com/ArvtekEarn/docdrift/issues"
+
+[project.scripts]
+docdrift = "docdrift.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

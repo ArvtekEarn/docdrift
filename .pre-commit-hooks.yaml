@@ -1,0 +1,12 @@
+- id: docdrift
+  name: docdrift (docstring drift)
+  description: Check that docstrings match their function signatures.
+  entry: docdrift check
+  language: python
+  types: [python]
+- id: docdrift-fix
+  name: docdrift fix (docstring drift)
+  description: Fix docstrings so they match their function signatures (adds TODO descriptions).
+  entry: docdrift fix
+  language: python
+  types: [python]
