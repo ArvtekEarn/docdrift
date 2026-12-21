@@ -1,6 +1,8 @@
 # docdrift
 
 [![test](https://github.com/ArvtekEarn/docdrift/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ArvtekEarn/docdrift/actions/workflows/test.yml)
+[![PyPI](https://img.shields.io/pypi/v/docstring-drift)](https://pypi.org/project/docstring-drift/)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Docstring%20Drift%20Fix-blue?logo=github)](https://github.com/marketplace/actions/docstring-drift-fix)
 
 Fix Python docstring drift in the functions a pull request changed. It runs as a CLI and as a
 GitHub Action. It has no dependencies (stdlib `ast` only, Python ≥ 3.9) and reads Google, NumPy
@@ -31,8 +33,11 @@ rich/console.py:2186: DD301 Console.export_text: raises ValueError, which is not
 ## Install
 
 ```bash
-pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.2   # PyPI name: docstring-drift (coming)
+pip install docstring-drift      # the command is `docdrift`
 ```
+
+PyPI: [docstring-drift](https://pypi.org/project/docstring-drift/) · GitHub Marketplace:
+[Docstring Drift Fix](https://github.com/marketplace/actions/docstring-drift-fix)
 
 Or use it with no install at all, as a GitHub Action (below) or a pre-commit hook.
 
