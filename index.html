@@ -18,7 +18,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-size:.85rem;color:#5b6475}
 @media (prefers-color-scheme:dark){body{background:#0f1218;color:#e6e9ef}pre,td,th{background:#161b24;border-color:#2a3140}a{color:#6ea8ff}header,footer{border-color:#2a3140}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"docdrift","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://arvtekearn.github.io/docdrift/","codeRepository":"https://github.com/ArvtekEarn/docdrift","downloadUrl":"https://pypi.org/project/docstring-drift/","softwareVersion":"0.1.2"}</script>
 </head><body>
 <header><strong>docdrift</strong><nav><a href="./">Home</a><a href="pydoclint-autofix/">pydoclint autofix</a><a href="github-suggestion-docstrings/">PR suggestions</a><a href="https://github.com/ArvtekEarn/docdrift">GitHub</a></nav></header>
 <main>
@@ -27,7 +27,7 @@ footer{margin-top:2.5rem;border-top:1px solid #e3e6ec;padding-top:.8rem;font-siz
 parameter, adds one, or starts raising an exception, the docstring falls behind. docdrift notices it in the pull
 request and proposes the fix: a GitHub <em>suggestion</em> you apply with one click, a comment with the exact
 diff, or a bot commit.</p>
-<p><a class="cta" href="https://github.com/ArvtekEarn/docdrift#github-action">Add the GitHub Action</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
+<p><a class="cta" href="https://github.com/marketplace/actions/docstring-drift-fix">Add the GitHub Action (Marketplace)</a><a class="cta alt" href="https://pypi.org/project/docstring-drift/">pip install docstring-drift</a><a class="cta alt" href="https://github.com/ArvtekEarn/docdrift">Source on GitHub</a></p>
 <h2>What it looks like</h2>
 <pre><code>$ docdrift check --base origin/main
 rich/cells.py:98: DD101 cell_len: parameter 'version' is not documented
@@ -61,7 +61,7 @@ jobs:
       - uses: ArvtekEarn/docdrift@v0
         with:
           mode: suggest   # or commit, or check</code></pre>
-<p>Or as a CLI: <code>pip install git+https://github.com/ArvtekEarn/docdrift@v0.1.2</code>, then <code>docdrift check --base origin/main</code> or
+<p>Or as a CLI: <code>pip install docstring-drift</code> (<a href="https://pypi.org/project/docstring-drift/">PyPI</a>), then <code>docdrift check --base origin/main</code> or
 <code>docdrift fix --base origin/main</code>. A pre-commit hook is included (<code>id: docdrift</code>).</p>
 <h2>Guides</h2>
 <ul>
