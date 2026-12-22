@@ -111,6 +111,10 @@ The hook checks the staged files as a whole (pre-commit passes file names, not a
 
 Docs and guides: https://arvtekearn.github.io/docdrift/
 
+Write the docstring in the editor, keep it true in CI: autoDocstring (Maintained), by the same maintainers, generates and
+updates docstrings in VS Code ([Marketplace](https://marketplace.visualstudio.com/items?itemName=arvtekearn.autodocstring-maintained))
+and in Cursor or VSCodium ([Open VSX](https://open-vsx.org/extension/arvtekearn/autodocstring-maintained)).
+
 ## Limits (v0)
 
 - GitHub only takes review comments on lines inside the diff (3 lines of context). After a pure
